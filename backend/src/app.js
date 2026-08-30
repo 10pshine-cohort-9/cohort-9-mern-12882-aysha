@@ -21,7 +21,19 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // --- Request logging (every request/response logged via Pino) ---
-app.use(pinoHttp({ logger }));
+// Share tokens are redacted from logged URLs so they never end up in log files
+// (a leaked log line would otherwise grant access to that shared note).
+app.use(
+  pinoHttp({
+    logger,
+    serializers: {
+      req(req) {
+        req.url = req.url.replace(/(\/share\/)[^/?]+/i, '$1[REDACTED]');
+        return req;
+      }
+    }
+  })
+);
 
 // --- Health check ---
 app.get('/health', (req, res) => res.status(200).json({ status: 'ok' }));

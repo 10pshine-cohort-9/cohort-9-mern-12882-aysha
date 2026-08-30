@@ -1,6 +1,9 @@
 const logger = require('../config/logger');
 const ApiError = require('../utils/ApiError');
 
+// Redacts share tokens from a URL before it's logged
+const redactShareToken = (url) => url.replace(/(\/share\/)[^/?]+/i, '$1[REDACTED]');
+
 // eslint-disable-next-line no-unused-vars
 const errorMiddleware = (err, req, res, next) => {
   let error = err;
@@ -11,7 +14,7 @@ const errorMiddleware = (err, req, res, next) => {
   }
 
   logger.error(
-    { err: error, path: req.originalUrl, method: req.method },
+    { err: error, path: redactShareToken(req.originalUrl), method: req.method },
     'Request failed with an exception'
   );
 
